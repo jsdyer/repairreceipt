@@ -1,40 +1,130 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="cobalt">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Appliance repair or replacement cost calculator (Canada) · CoolCode</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
+  <a class="skip" href="#main">Skip to the calculator</a>
+  <header class="site"><a href="https://coolcode.ca/">← CoolCode.ca</a>
+    <a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
   <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+    <div class="intro">
+      <div>
+        <h1>{{TITLE}}</h1>
+        <p>{{DESCRIPTION}}</p>
+        {{COMMITMENTS}}
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
+      <svg class="drawing" aria-hidden="true" viewBox="0 0 230 146" fill="none" stroke="#331e23" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M16 133h203" stroke-width="2.5"/>
+        <path fill="#ffc765" d="M58 132V25l21-13h65l14 14v106z"/>
+        <path fill="#fffbdb" d="M58 25h82v107H58z"/>
+        <path d="M140 25l8-8M58 48h82M70 36h19m29 0h1m9 0h1"/>
+        <circle cx="99" cy="89" r="31" fill="#fd7038"/>
+        <circle cx="99" cy="89" r="22" fill="#fce1a9"/>
+        <path d="M78 89q10-7 21 1t21-1M93 77l-5 5m16-6-11 11" stroke-width="3"/>
+        <path fill="#fffbdb" d="M190 54a17 17 0 0 1-9 24l-16 46a8 8 0 1 1-15-6l19-45a17 17 0 0 1 14-27l-7 14 8 6z"/>
+        <path d="M157 122l1-2M36 36l5 8m-17 4 8 3m4 15 7-3m141-38-3 6m20 3-7 5"/>
+      </svg>
+    </div>
+    <noscript>Enable JavaScript to calculate the receipt. The method and label guide below work without it.</noscript>
+    <div id="handoff" hidden><p id="import-text"></p><a id="back-models" hidden referrerpolicy="no-referrer">Check A and B in Appliance Plate ↗</a></div>
+    <div class="workspace">
+      <section class="controls" aria-labelledby="quote-title">
+        <div class="line"><h2 id="quote-title">Your numbers</h2><button class="minor" id="reset" type="button">Reset example</button></div>
+        <label class="select-box">Start with an example or your own figures
+          <select id="appliance"></select>
+        </label>
+        <p id="selection"></p>
+        <div class="pair">
+          <label>Repair quote ($)<input id="quote" type="number" min="0" step="0.01" inputmode="decimal"></label>
+          <label>New price ($)<input id="price" type="number" min="0" step="0.01" inputmode="decimal"></label>
+          <label>Extra years after repair<input id="years" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
+          <label>New life (years)<input id="lifespan" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
+        </div>
+        <button id="jump" type="button" hidden></button>
+        <p class="tip">Use after-tax prices in Canadian dollars. Exclude any diagnostic fee you’ve already paid unless one option gives you a credit for it.</p>
+        <details id="fees">
+          <summary>Delivery, installation &amp; credits <span id="fee-note"></span></summary>
+          <div class="pair">
+            <label>Extra costs ($)<input id="extras" type="number" step="0.01" min="0" inputmode="decimal"></label>
+            <label>Rebate or trade-in ($)<input id="rebate" type="number" step="0.01" min="0" inputmode="decimal"></label>
+          </div>
+          <p class="tip">For the replacement only. Include removal and hookup charges once. Use zero for anything already in the price.</p>
+        </details>
+        <details id="running">
+          <summary>Electricity, water &amp; upkeep <span id="run-note"></span></summary>
+          <p class="tip">Compare the same amount of use for a full year. Use the variable rate from your bill, excluding fixed charges. Enter zero to leave a cost out.</p>
+          <label>Electricity ($ per kWh)<input id="electricity" type="number" step="any" min="0" inputmode="decimal"></label>
+          <div class="pair">
+            <label>Old kWh/year<input id="oldKwh" type="number" step="any" min="0" inputmode="decimal"></label>
+            <label>New kWh/year<input id="newKwh" type="number" step="any" min="0" inputmode="decimal"></label>
+          </div>
+          <p class="tip">Compare <a href="https://coolcode.ca/applianceplate/">refrigerator ratings</a> or read the annual kWh on your <a href="https://natural-resources.canada.ca/energy-efficiency/product-energy-ratings/energuide/reading-label-energuide">EnerGuide label</a>.</p>
+          <label>Water and sewer ($ per m³)<input id="water" type="number" step="any" min="0" inputmode="decimal"></label>
+          <div class="pair">
+            <label>Old m³/year<input id="oldWater" type="number" step="any" min="0" inputmode="decimal"></label>
+            <label>New m³/year<input id="newWater" type="number" step="any" min="0" inputmode="decimal"></label>
+          </div>
+          <p class="tip">Litres per cycle × cycles per year ÷ 1,000 gives m³/year. Add other costs below, such as gas, filters or servicing. Avoid counting the same cost twice.</p>
+          <div class="pair">
+            <label>Other old costs ($/yr)<input id="oldOther" type="number" step="0.01" min="0" inputmode="decimal"></label>
+            <label>Other new costs ($/yr)<input id="newOther" type="number" step="0.01" min="0" inputmode="decimal"></label>
+          </div>
+        </details>
+      </section>
+      <section class="receipt" id="receipt" aria-labelledby="receipt-title" tabindex="-1">
+        <h2 id="receipt-title"><span id="label">Appliance</span><span>CAD</span></h2>
+        <p id="print-note"></p>
+        <p id="error" role="alert" hidden></p>
+        <div id="result" hidden>
+          <div role="status" aria-atomic="true">
+            <p id="period"></p><h3 id="verdict"></h3>
+            <div class="meter">
+              <p><span>Repair</span><strong id="repair-total"></strong></p>
+              <div aria-hidden="true"><i id="repair-bar"></i></div>
+              <p><span>Replace</span><strong id="replace-total"></strong></p>
+              <div aria-hidden="true"><i id="replace-bar"></i></div>
+            </div>
+            <p id="upfront"></p>
+            <div class="threshold">
+              <p>Break-even repair quote<strong id="limit"></strong></p>
+              <p>Time to break even<strong id="duration"></strong></p>
+            </div>
+          </div>
+          <p id="interpretation"></p>
+          <div class="actions"><button type="button" id="print">Print / PDF</button><button type="button" id="save">Save text</button></div>
+        </div>
+      </section>
+    </div>
+    <section id="sensitivity" class="trials" aria-labelledby="trial-title" hidden>
+      <h2 id="trial-title">How long will the repair last?</h2>
+      <p>Try a shorter or longer life. Pick a time span to use that estimate in your receipt.</p>
+      <div id="choices"></div>
+    </section>
+    <section class="math" id="math" hidden aria-labelledby="math-title">
+      <h2 id="math-title">Where the money goes</h2>
+      <table><thead><tr><th scope="col" id="basis"></th><th scope="col">Repair</th><th scope="col">Replace</th></tr></thead>
+        <tbody id="rows"></tbody></table>
+      <p id="detail"></p>
+      <p id="threshold-math"></p>
+      <p id="assumptions"></p>
+    </section>
+    <section class="notes" aria-labelledby="method">
+      <h2 id="method">Before you decide</h2>
+      <p>Ask how long the repair is covered and which costs the quote includes. Check <a href="https://coolcode.ca/recallradar/">Recall Radar</a> for notices, <a href="https://coolcode.ca/applianceplate/">Appliance Plate</a> for refrigerator ratings and <a href="https://coolcode.ca/returnledger/">Return Ledger</a> for warranty dates.</p>
+      <p>Compare both options over the years you expect the repair to add. Charge the new appliance evenly over its life. Add running costs for the same period to each option. The break-even quote equals the replacement cost used plus the difference in running costs.</p>
+      <p>This estimate holds rates and prices constant. It excludes financing, resale proceeds beyond any entered trade-in, downtime and unexpected failures. Actual use can differ from an <a href="https://natural-resources.canada.ca/energy-efficiency/product-energy-ratings/energuide/energuide-label">EnerGuide rating</a>.</p>
+      <p>Your entries stay in this tab. Changing examples replaces them. Print or save a copy before leaving.</p>
     </section>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
   </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+  <footer>By Jeffrey Dyer · <a href="https://coolcode.ca/">CoolCode.ca</a> · {{ISSUE_LINK}}</footer>
 </body>
 </html>

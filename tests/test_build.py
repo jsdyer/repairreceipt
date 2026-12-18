@@ -23,6 +23,21 @@ class BuildTests(unittest.TestCase):
         tool.update(changes)
         (self.root / "tool.json").write_text(json.dumps(tool))
 
+    def test_calculator_build_keeps_source_help_and_local_inputs(self):
+        build(self.root)
+        dist = self.root / "dist"
+        html = (dist / "index.html").read_text()
+        for name in ("model.mjs", "app.mjs", "config.mjs", "icon.svg"):
+            self.assertTrue((dist / name).is_file())
+        self.assertIn("https://coolcode.ca/repairreceipt/", html)
+        self.assertIn("natural-resources.canada.ca", html)
+        self.assertIn('id="quote"', html)
+        self.assertIn('id="lifespan"', html)
+        self.assertIn('id="handoff"', html)
+        self.assertNotIn("<form", html)
+        self.assertNotIn("Remove duplicate lines", html)
+        self.assertEqual(metadata(self.root)["data_info"]["mode"], "local")
+
     def test_build_is_scoped_to_web_and_escapes_metadata(self):
         (self.root / "private.txt").write_text("must not publish")
         self.edit(title='<img src=x onerror="bad()">')
@@ -89,6 +104,7 @@ class BuildTests(unittest.TestCase):
             build(self.root)
 
     def test_navigation_on_nested_pages_is_independent_of_counting(self):
+        self.edit(id="example", url="/example/", source="https://github.com/another-owner/example")
         folder = self.root / "web" / "records"
         folder.mkdir()
         for name, markup in {

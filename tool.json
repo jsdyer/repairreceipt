@@ -1,16 +1,31 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "repairreceipt",
+  "title": "Repair Receipt",
+  "description": "Compare an appliance repair quote with the cost of replacing it. Find your break-even price and see how long the repair needs to last.",
+  "category": "money",
+  "tags": [
+    "appliances",
+    "repair or replace",
+    "replacement cost",
+    "break-even",
+    "warranty",
+    "refrigerator",
+    "dishwasher",
+    "washer",
+    "dryer",
+    "energy",
+    "EnerGuide",
+    "kWh",
+    "water",
+    "cost calculator"
+  ],
+  "icon": "receipt-text",
+  "url": "/repairreceipt/",
+  "source": "https://github.com/jsdyer/repairreceipt",
   "hosting": "project",
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "detail": "Your quotes, expected lifespans and running costs stay in your browser. The appliance examples use fictional figures in Canadian dollars."
   }
 }

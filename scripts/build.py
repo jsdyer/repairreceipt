@@ -9,6 +9,7 @@ import tempfile
 from urllib.parse import urlsplit
 
 from navigation import finish_navigation
+from guide_check import build_health
 from search_metadata import add_search_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,6 +108,7 @@ def build(root=ROOT):
     with tempfile.TemporaryDirectory(prefix="coolcode-tool-") as temporary:
         stage = Path(temporary) / "site"
         shutil.copytree(web, stage)
+        build_health(stage)
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
         common = read_common_pages(root)

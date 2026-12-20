@@ -17,7 +17,10 @@
     "EnerGuide",
     "kWh",
     "water",
-    "cost calculator"
+    "cost calculator",
+    "iFixit",
+    "appliance repair guides",
+    "repair symptoms"
   ],
   "icon": "receipt-text",
   "url": "/repairreceipt/",
@@ -26,6 +29,7 @@
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "Your quotes, expected lifespans and running costs stay in your browser. The appliance examples use fictional figures in Canadian dollars."
+    "detail": "Fictional examples use Canadian dollars. Your quote stays local. The optional iFixit search sends the previewed model and symptom terms only when opened.",
+    "cadence": "Daily iFixit category checks. Appliance prices and lifetimes are examples."
   }
 }

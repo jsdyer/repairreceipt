@@ -3,7 +3,7 @@
 [Compare a repair with a new appliance](https://coolcode.ca/repairreceipt/) · By Jeffrey Dyer
 
 <!-- coolcode:guide -->
-Try the refrigerator example. A $240 repair adds four years. A $1,200 replacement lasts ten years and saves $30 in electricity each year. That puts the break-even repair quote at $360. Change the quote to $400, then try five extra years. The cheaper option changes. The receipt shows cash spending separately from the value of the new appliance’s remaining life.
+Try the refrigerator example. A $240 repair adds four years. A $1,200 replacement lasts ten years and saves $30 in electricity each year. That puts the break-even repair quote at $360. Change the quote to $400, then try five extra years. The cheaper option changes. Use the guide finder to look up a model and symptom on iFixit without sending your quote.
 <!-- /coolcode:guide -->
 
 ## Bring your own quote
@@ -32,13 +32,25 @@ The model rounds the consumed purchase value and both running totals to cents, t
 
 ## Privacy and linked ratings
 
-No account, personal record store, backend, API key or scheduled collection is required. The calculator reads the fields in this tab. It never adds prices or other edits to a URL or to browser storage. The site’s standard aggregate counter operates independently of the form. Downloaded and printed copies are under your control.
+The calculator works without an account or API key. It never adds prices or utility inputs to a URL or to browser storage. The site’s standard aggregate counter operates independently of the form. Downloaded and printed copies are under your control.
 
 [Appliance Plate](https://coolcode.ca/applianceplate/) can pass the public identifiers of two models and their published annual kWh in a URL fragment. Only the four fields `a`, `b`, `oldKwh` and `newKwh` are accepted. Example format with illustrative values:
 
     #a=2359704&b=4005825&oldKwh=552&newKwh=389.25
 
 A is the unit to keep and B the replacement. Ratings from the link are unverified and can be edited. The back link uses the model IDs only and always points to Appliance Plate. No label is fetched by this tool. A fragment may remain in browser history. Select a new example or reset to clear the import. Invalid or extra parameters never populate the fields.
+
+## Find a guide before accepting a quote
+
+[Open the guide finder](https://coolcode.ca/repairreceipt/#guides). Choose a category and enter a brand or model and the problem or part. Use the suggested terms or type your own. Choose **Other appliance** to search beyond the presets. Switching the calculator example also switches the guide category. Changing the guide category clears the search fields and leaves the calculator alone.
+
+The search preview stays local until you choose **Search iFixit**. That opens an external search with exactly those terms. They can appear in browser history and iFixit logs. Leave out serial numbers and personal details. The separate browse link opens the appliance category without sending the model or symptom. The original pages on iFixit identify contributors, repair steps, parts, tools and safety warnings. Check the precise model, warranty and scope of labour before comparing a guide with a quote. The calculator never assumes guide availability, a successful repair or a parts price.
+
+### Daily category check
+
+The noncommercial [iFixit Developers API](https://www.ifixit.com/Developers) checks whether the public category records for the hand-selected browse destinations still resolve. The daily check uses one fixed-host GET per category to the [wiki endpoint](https://www.ifixit.com/api-docs) at `/api/2.0/wikis/CATEGORY/{device}`. It checks the namespace, title and ID in memory and stops on the first error. No user inputs participate. A successful check confirms a response for those categories only. It cannot establish specific search results, compatibility or key validity if the endpoint permits anonymous reads.
+
+[iFixit’s API terms](https://www.ifixit.com/Info/Terms_of_Use) cover noncommercial community use under CC BY-NC-SA 3.0 and limit response retention to 24 hours. We discard responses immediately. We publish no API content, excerpts, guide directory, images or derivative dataset. Our browse destinations and suggestions are independently selected. The [saved check](https://coolcode.ca/repairreceipt/guide-check.json) stores a fixed result code, UTC attempt time and last successful time only. The [admin status](https://coolcode.ca/repairreceipt/api-health.json) adds the binding name. Neither file contains credentials.
 
 ## Expand or customize
 
@@ -50,7 +62,11 @@ Edit [web/config.mjs](web/config.mjs). Every preset needs a distinct ID, a displ
 
 That example produces $50 in savings without usage costs. Missing secondary inputs use the defaults in the same file. For other examples set extras, rebate, oldKwh, newKwh, electricity, oldWater, newWater, water, oldOther and newOther as appropriate. The first entry is the reset example and should remain the refrigerator for linked ratings. The ID custom is reserved. Keep the figures marked as examples.
 
-Limits in the same file constrain each price or annual expense to $1 million, usage to one million units, rates to $1,000 per unit and lifetimes to 0.01–100 years. Money and years accept up to two decimals, usage three and rates six. Review arithmetic precision and the incoming ratings contract if increasing limits. Update the examples, guides and tests together. No dated data refresh is needed. Review links and method text when changing the label references.
+Limits in the same file constrain each price or annual expense to $1 million, usage to one million units, rates to $1,000 per unit and lifetimes to 0.01–100 years. Money and years accept up to two decimals, usage three and rates six. Review arithmetic precision and the incoming ratings contract if increasing limits. Update the examples, guides and tests together. Review links and method text when changing the label references.
+
+To add another guide category, verify its public iFixit device page and edit [web/guide-topics.json](web/guide-topics.json). Give it a unique lowercase `id` that matches a calculator preset if applicable, a short `label`, the exact underscore-separated `device` slug after `/Device/`, and one to six original `issues` suggestions. The collector caps the list at 20 categories to bound requests. Recheck rate limits and test a manual refresh when changing coverage. The check date applies to the configuration used at the time.
+
+Set the raw `IFIXIT_API_KEY` in [repository Actions secrets](https://github.com/jsdyer/repairreceipt/settings/secrets/actions). The collector sends it only in the Bearer header. Never put it in a URL, project file or client script. The [Pages workflow](https://github.com/jsdyer/repairreceipt/actions/workflows/pages.yml) checks daily at 09:17 UTC and on the first main deployment. Main pushes reuse a successful check under 24 hours old. After changing the key or category list, select **Run workflow** on main to force a fresh check. Verify the UTC times and status on both links above. Pull requests build offline. A failed provider check preserves the calculator, browse links and last successful timestamp. The site shows the failure, and a separate workflow job flags it after deployment. After 42 hours the page warns that the check is overdue.
 
 ## Test, build and publish
 
@@ -66,4 +82,4 @@ python3 tests/browser_smoke.py
 python3 -m http.server 8000 --directory dist
 ```
 
-For an existing Chromium binary, set CHROMIUM_PATH to the absolute executable path. The smoke test serves the build at the project subpath. The generated dist and browser-checks directories are ignored. Deploy through the Pages workflow on main after checking the tests, identity and diff. Confirm the [public calculator](https://coolcode.ca/repairreceipt/) works at phone and desktop widths. Apply the [CoolCode lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md) to update the catalogue, guide, operations inventory, public registry, site and sitemap. This application needs no recurring workflow or external credentials.
+For an existing Chromium binary, set CHROMIUM_PATH to the absolute executable path. The smoke test serves the build at the project subpath. The generated dist and browser-checks directories are ignored. Deploy through the Pages workflow on main after checking the tests, identity and diff. Confirm the [public calculator](https://coolcode.ca/repairreceipt/) works at phone and desktop widths. Apply the [CoolCode lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md) to update the catalogue, guide, operations inventory, public registry, site and sitemap. Regenerate the schedule guard with `python3 scripts/add_schedule_guard.py --repository jsdyer/repairreceipt .github/workflows/pages.yml` if the scheduled workflow name changes.

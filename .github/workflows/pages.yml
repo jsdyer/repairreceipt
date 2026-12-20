@@ -4,18 +4,27 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * *'
+concurrency:
+  group: repairreceipt-build-and-publish-${{ github.ref }}
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
     outputs:
       publish: ${{ steps.identity.outputs.publish }}
+      check_failed: ${{ steps.guides.outputs.failed }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          ref: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'refs/heads/main' || github.sha }}
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -26,6 +35,12 @@ jobs:
         run: node --test tests/*.test.mjs
       - name: Test the builder
         run: python3 -m unittest discover -s tests -v
+      - name: Check iFixit appliance links
+        id: guides
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          IFIXIT_API_KEY: ${{ secrets.IFIXIT_API_KEY }}
+        run: python3 scripts/guide_check.py
       - name: Build the static application
         run: python3 scripts/build.py
       - name: Check whether the tool has been initialized
@@ -60,6 +75,16 @@ jobs:
           path: dist/
           include-hidden-files: true
           retention-days: 7
+      - name: Retain only the validated iFixit status and timestamps
+        if: steps.guides.outcome == 'success' && steps.identity.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- web/guide-check.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record iFixit category check' -- web/guide-check.json
+            git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin HEAD:main
+          fi
       - name: Package Pages site
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.identity.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v5
@@ -82,3 +107,14 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v5
         id: publish
+  guide-health:
+    needs: [build, deploy]
+    if: always() && needs.build.outputs.check_failed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Flag an unsuccessful iFixit check
+        run: |
+          echo '::error::iFixit category check failed. Review the collector status and api-health.json.'
+          exit 1

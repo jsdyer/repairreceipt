@@ -1,0 +1,7 @@
+[
+  {"id":"fridge","label":"Refrigerator","device":"Refrigerator","issues":["not cooling","water leak","noisy fan"]},
+  {"id":"washer","label":"Washing machine","device":"Washing_Machine","issues":["won’t drain","won’t spin","leaks"]},
+  {"id":"dishwasher","label":"Dishwasher","device":"Dishwasher","issues":["standing water","door latch","leaks"]},
+  {"id":"dryer","label":"Dryer","device":"Dryer","issues":["no heat","drum won’t turn","squeaking"]},
+  {"id":"freezer","label":"Freezer","device":"Freezer","issues":["frost buildup","door seal","won’t freeze"]}
+]

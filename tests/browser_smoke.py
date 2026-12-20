@@ -1,5 +1,6 @@
 """Exercise the built calculator in Chromium at its deployed subpath."""
 from functools import partial
+from datetime import datetime, timedelta, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
@@ -14,6 +15,56 @@ ROOT = Path(__file__).resolve().parents[1]
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def guide_checks(browser, url, width):
+    now = datetime.now(timezone.utc)
+    stamp = lambda value: value.strftime('%Y-%m-%dT%H:%M:%SZ')
+    doc = dict(status='ok',checkedAt=stamp(now),lastSuccessAt=stamp(now))
+    page = browser.new_page(viewport={"width":width,"height":850})
+    page.route('**/guide-check.json', lambda route: route.fulfill(json=doc))
+    page.add_init_script("window.open=(...args)=>{window.opened=args}")
+    requests = []
+    page.on('request',lambda request:requests.append(request.url))
+    page.goto(url+'#guides')
+    expect(page.locator('#guide-status')).to_contain_text('Category records verified')
+    expect(page.locator('#guide-category')).to_have_value('fridge')
+    requests.clear()
+    page.select_option('#guide-category','dishwasher')
+    page.fill('#guide-model','TEST-42')
+    page.fill('#guide-issue','leaks')
+    expect(page.locator('#guide-preview')).to_have_text('Dishwasher TEST-42 leaks')
+    expect(page.locator('#guide-browse')).to_have_attribute('href','https://www.ifixit.com/Device/Dishwasher')
+    expect(page.locator('#appliance')).to_have_value('fridge')
+    expect(page.locator('#limit')).to_have_text('$360.00')
+    assert not page.evaluate('Boolean(window.opened)')
+    page.locator('#guide-search').press('Enter')
+    assert page.evaluate('window.opened') == [
+        'https://www.ifixit.com/Search?query=Dishwasher+TEST-42+leaks','_blank','noopener,noreferrer']
+    page.locator('#guide-suggestions button').first.click()
+    expect(page.locator('#guide-preview')).to_have_text('Dishwasher TEST-42 standing water')
+    page.fill('#guide-issue','X'*100)
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.select_option('#appliance','washer')
+    expect(page.locator('#guide-preview')).to_have_text('Washing machine')
+    page.select_option('#guide-category','custom')
+    expect(page.locator('#guide-search')).to_be_disabled()
+    page.fill('#guide-model','Stand mixer')
+    expect(page.locator('#guide-preview')).to_have_text('Stand mixer')
+    page.click('#reset')
+    expect(page.locator('#guide-preview')).to_have_text('Refrigerator')
+    assert not requests and page.url==url+'#guides'
+    assert page.evaluate('localStorage.length+sessionStorage.length')==0
+    page.emulate_media(media='print')
+    expect(page.locator('#guides')).to_be_hidden()
+    page.emulate_media(media='screen')
+    doc.update(status='rejected',lastSuccessAt=stamp(now-timedelta(days=1)))
+    page.reload()
+    expect(page.locator('#guide-status.alert')).to_contain_text('Access was rejected')
+    expect(page.locator('#guide-status.alert')).to_contain_text('Last passed')
+    expect(page.locator('#guide-search')).to_be_enabled()
+    expect(page.locator('#verdict')).to_have_text('Repair saves $120.00')
+    page.close()
 
 
 def exercise(browser, url, shots, width):
@@ -123,6 +174,8 @@ def main():
                 browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
                 for width in (1280, 360):
                     exercise(browser, f"http://127.0.0.1:{server.server_port}/repairreceipt/", shots, width)
+                for width in (320, 360, 768, 1280):
+                    guide_checks(browser, f"http://127.0.0.1:{server.server_port}/repairreceipt/", width)
                 browser.close()
             print("Repair Receipt passed on desktop and phone layouts.")
         finally:

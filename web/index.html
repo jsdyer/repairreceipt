@@ -8,6 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
+  <script type="module" src="./finder.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
@@ -49,7 +50,7 @@
           <label>New life (years)<input id="lifespan" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
         </div>
         <button id="jump" type="button" hidden></button>
-        <p class="tip">Use after-tax prices in Canadian dollars. Exclude any diagnostic fee you’ve already paid unless one option gives you a credit for it.</p>
+        <p class="tip">Use after-tax prices in Canadian dollars. Exclude any diagnostic fee you’ve already paid unless one option gives you a credit for it. <button type="button" id="find-guide">Find repair guides ↓</button></p>
         <details id="fees">
           <summary>Delivery, installation &amp; credits <span id="fee-note"></span></summary>
           <div class="pair">
@@ -108,6 +109,26 @@
       <p>Try a shorter or longer life. Pick a time span to use that estimate in your receipt.</p>
       <div id="choices"></div>
     </section>
+    <section id="guides" aria-labelledby="guide-title" tabindex="-1">
+      <h2 id="guide-title">What does the repair involve?</h2>
+      <p class="tip">Look up your appliance on iFixit. Before accepting a quote, check which parts, tools and labour it covers. Read the original guide for safety warnings and confirm the exact model.</p>
+      <div class="guide-fields">
+        <label>Appliance
+          <select id="guide-category"><option value="custom">Other appliance</option></select>
+        </label>
+        <label>Brand or model <input id="guide-model" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Whirlpool"></label>
+        <label>Symptom or part <input id="guide-issue" type="text" maxlength="100" autocomplete="off" placeholder="e.g. water leak"></label>
+      </div>
+      <div id="guide-suggestions" role="group" aria-label="Suggested search terms"></div>
+      <div class="guide-query">
+        <div><strong>Search terms</strong><p id="guide-preview" aria-live="polite"></p></div>
+        <button id="guide-search" type="button" aria-describedby="guide-privacy" disabled>Search iFixit</button>
+      </div>
+      <p class="tip" id="guide-privacy">Only the terms shown above go to iFixit when you press Search. Skip serial numbers and personal details. Your quote stays here. The search opens in a new tab.</p>
+      <p><a id="guide-browse" href="https://www.ifixit.com/Device" rel="noreferrer" target="_blank">Browse all devices at iFixit</a></p>
+      <p class="tip" id="guide-status" role="status">Checking the saved iFixit category status…</p>
+      <p class="tip">CoolCode supplies the search suggestions. The daily check tests the category records only. Guide availability and model compatibility vary. <a href="https://www.ifixit.com/Info/Terms_of_Use" rel="noreferrer">iFixit terms</a></p>
+    </section>
     <section class="math" id="math" hidden aria-labelledby="math-title">
       <h2 id="math-title">Where the money goes</h2>
       <table><thead><tr><th scope="col" id="basis"></th><th scope="col">Repair</th><th scope="col">Replace</th></tr></thead>
@@ -121,7 +142,7 @@
       <p>Ask how long the repair is covered and which costs the quote includes. Check <a href="https://coolcode.ca/recallradar/">Recall Radar</a> for notices, <a href="https://coolcode.ca/applianceplate/">Appliance Plate</a> for refrigerator ratings and <a href="https://coolcode.ca/returnledger/">Return Ledger</a> for warranty dates.</p>
       <p>Compare both options over the years you expect the repair to add. Charge the new appliance evenly over its life. Add running costs for the same period to each option. The break-even quote equals the replacement cost used plus the difference in running costs.</p>
       <p>This estimate holds rates and prices constant. It excludes financing, resale proceeds beyond any entered trade-in, downtime and unexpected failures. Actual use can differ from an <a href="https://natural-resources.canada.ca/energy-efficiency/product-energy-ratings/energuide/energuide-label">EnerGuide rating</a>.</p>
-      <p>Your entries stay in this tab. Changing examples replaces them. Print or save a copy before leaving.</p>
+      <p>Your cost inputs stay in this tab. Changing examples replaces them. Print or save a copy before leaving.</p>
     </section>
     <!-- common-use-links -->
   </main>
